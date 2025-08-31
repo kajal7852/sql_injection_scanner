@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SQL Injection Scanner</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #0077b6, #00b4d8, #90e0ef);
+      margin: 0;
+      padding: 0;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0px 0px 40px rgba(0, 255, 255, 0.7);
+      width: 700px;
+      max-width: 95%;
+      text-align: center;
+      animation: fadeIn 1s ease-in-out;
+      backdrop-filter: blur(10px);
+    }
+    h1 {
+      margin-bottom: 20px;
+      color: #fff;
+      text-shadow: 0 0 12px #00e0ff, 0 0 24px #00f6ff;
+      animation: glow 1.5s infinite alternate;
+    }
+    form {
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      padding: 12px;
+      width: 70%;
+      border: 2px solid #00e0ff;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #000;
+      font-size: 16px;
+      box-shadow: 0 0 8px rgba(0, 255, 255, 0.5);
+    }
+    input[type="submit"] {
+      padding: 12px 20px;
+      background: #00bfff;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-left: 10px;
+      transition: transform 0.2s, background 0.3s;
+      box-shadow: 0 0 10px #00e0ff;
+    }
+    input[type="submit"]:hover {
+      background: #0099cc;
+      transform: scale(1.05);
+    }
+    .progress-container {
+      margin: 20px auto;
+      width: 80%;
+      background: #004c70;
+      border: 2px solid #00e0ff;
+      border-radius: 8px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-bar {
+      height: 20px;
+      width: 0%;
+      background: linear-gradient(90deg, #00e0ff, #00f6ff, #66ffcc);
+    }
+    /* Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      background: #004c70;
+      margin: 0 5px;
+      border-radius: 8px;
+      font-weight: bold;
+      color: #fff;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .tab:hover {
+      background: #0096c7;
+      transform: scale(1.05);
+    }
+    .tab.active {
+      background: #00b4d8;
+      box-shadow: 0 0 10px #00f6ff;
+    }
+    .tab-content {
+      display: none;
+      text-align: left;
+      background: rgba(0, 60, 100, 0.6);
+      padding: 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      color: #fff;
+      border: 2px solid #00e0ff;
+      box-shadow: 0 0 15px rgba(0, 200, 255, 0.5);
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre-line;
+      font-family: "Courier New", monospace;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .success { color: #90ee90; font-weight: bold; text-shadow: 0 0 8px #90ee90; }
+    .danger { color: #ff7f7f; font-weight: bold; text-shadow: 0 0 8px #ff7f7f; }
+    footer {
+      margin-top: 20px;
+      font-size: 13px;
+      color: #eee;
+    }
+    /* Animations */
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #00e0ff, 0 0 20px #00f6ff; }
+      to { text-shadow: 0 0 20px #00e0ff, 0 0 40px #00f6ff; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script>
+    function showProgress() {
+      document.getElementById("progress-container").style.display = "block";
+      document.getElementById("progress-bar").style.width = "0%";
+      let bar = document.getElementById("progress-bar");
+      let width = 0;
+      let interval = setInterval(() => {
+        if (width >= 100) {
+          clearInterval(interval);
+        } else {
+          width++;
+          bar.style.width = width + "%";
+        }
+      }, 25);
+    }
+    // Tabs switcher
+    function openTab(tabId) {
+      let tabs = document.getElementsByClassName("tab-content");
+      for (let i = 0; i < tabs.length; i++) {
+        tabs[i].classList.remove("active");
+      }
+      document.getElementById(tabId).classList.add("active");
+
+      let buttons = document.getElementsByClassName("tab");
+      for (let i = 0; i < buttons.length; i++) {
+        buttons[i].classList.remove("active");
+      }
+      document.getElementById(tabId + "-btn").classList.add("active");
+    }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <h1>🌊 SQL Injection Scanner</h1>
+    <form method="POST" onsubmit="showProgress()">
+      <input type="text" name="url" placeholder="Enter target URL" required>
+      <input type="submit" value="SCAN">
+    </form>
+
+    <div class="progress-container" id="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    {% if results %}
+    <div class="tabs">
+      <div class="tab active" id="summary-btn" onclick="openTab('summary')">Summary</div>
+      <div class="tab" id="details-btn" onclick="openTab('details')">Details</div>
+      <div class="tab" id="logs-btn" onclick="openTab('logs')">Logs</div>
+    </div>
+
+    <!-- Summary -->
+    <div class="tab-content active" id="summary">
+      <h3>📝 Summary</h3>
+      {% if results|length > 0 %}
+        <p>{{ results|length }} findings detected in the scan.</p>
+      {% else %}
+        <p>No issues found.</p>
+      {% endif %}
+    </div>
+
+    <!-- Details -->
+    <div class="tab-content" id="details">
+      <h3>📋 Detailed Results</h3>
+      {% for line in results %}
+        {% if "vulnerability detected" in line.lower() %}
+        ⚠️ <span class="danger">{{ line }}</span><br>
+        {% elif "no vulnerability" in line.lower() %}
+        ✅ <span class="success">{{ line }}</span><br>
+        {% else %}
+        🔹 {{ line }}<br>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <!-- Logs -->
+    <div class="tab-content" id="logs">
+      <h3>📂 Raw Logs</h3>
+      <pre>{{ results|join('\n') }}</pre>
+    </div>
+    {% endif %}
+
+    <footer>🔒 Cyber Security Tool | Ocean Blue Edition</footer>
+  </div>
+</body>
+</html>

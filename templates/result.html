@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan Results</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-10">
+
+        <div class="card shadow-lg rounded-4">
+          <div class="card-header bg-primary text-white text-center">
+            <h3>📊 Scan Results</h3>
+          </div>
+          <div class="card-body p-4">
+
+            {% if error %}
+              <div class="alert alert-danger text-center">
+                {{ error }}
+              </div>
+            {% endif %}
+
+            {% if results %}
+              <ul class="list-group">
+              {% for line in results %}
+                {% if "vulnerability" in line.lower() %}
+                  <li class="list-group-item list-group-item-danger fw-bold">{{ line }}</li>
+                {% elif "error" in line.lower() %}
+                  <li class="list-group-item list-group-item-warning">{{ line }}</li>
+                {% else %}
+                  <li class="list-group-item">{{ line }}</li>
+                {% endif %}
+              {% endfor %}
+              </ul>
+            {% endif %}
+
+          </div>
+          <div class="card-footer text-center">
+            <a href="/" class="btn btn-secondary">🔄 Run Another Scan</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
+
